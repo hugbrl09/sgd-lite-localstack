@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documento — SGD Lite</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="cabecalho">
+    <a class="logo" href="caixa.html">SGD Lite</a>
+    <nav>
+      <a href="caixa.html">Caixa de entrada</a>
+      <a href="admin.html" id="link-admin" hidden>Administração</a>
+      <a href="verificar.html">Verificar documento</a>
+    </nav>
+    <span class="usuario" id="usuario-logado"></span>
+    <button type="button" class="botao-sair" onclick="sair()">Sair</button>
+  </header>
+
+  <main>
+    <p><a href="caixa.html">← Voltar para a caixa de entrada</a></p>
+    <p id="msg-pagina" class="mensagem"></p>
+
+    <!-- Fica escondido até o documento ser carregado -->
+    <div id="conteudo" class="grade" hidden>
+      <!-- Coluna principal: dados e linha do tempo -->
+      <div>
+        <section class="cartao">
+          <div class="titulo-cartao">
+            <h2 id="doc-titulo">Documento</h2>
+            <button type="button" class="botao-secundario" id="botao-atualizar">Atualizar</button>
+          </div>
+          <dl class="dados">
+            <dt>Tipo</dt><dd id="doc-tipo"></dd>
+            <dt>Status</dt><dd id="doc-status"></dd>
+            <dt>Setor atual</dt><dd id="doc-setor"></dd>
+            <dt>Criado por</dt><dd id="doc-criado"></dd>
+            <dt>Última atualização</dt><dd id="doc-atualizado"></dd>
+            <dt>Hash SHA-256</dt><dd id="doc-hash" class="codigo"></dd>
+          </dl>
+          <p id="aviso-processando" class="mensagem info" hidden>
+            O PDF ainda está sendo processado pela Lambda processarUpload. Clique em Atualizar em alguns segundos.
+          </p>
+          <a id="link-download" class="botao" target="_blank" hidden>Baixar PDF</a>
+        </section>
+
+        <section class="cartao">
+          <h2>Linha do tempo</h2>
+          <ol id="linha-do-tempo" class="linha-do-tempo"></ol>
+        </section>
+      </div>
+
+      <!-- Coluna lateral: ações (só para quem é do setor onde o documento está) -->
+      <div>
+        <div id="acoes" hidden>
+          <section class="cartao">
+            <h2>Tramitar</h2>
+            <form id="form-tramitar">
+              <label for="setor-destino">Enviar para o setor</label>
+              <select id="setor-destino" required></select>
+
+              <label for="despacho">Despacho</label>
+              <textarea id="despacho" required placeholder="Explique o motivo do envio"></textarea>
+
+              <button type="submit">Tramitar</button>
+            </form>
+          </section>
+
+          <section class="cartao">
+            <h2>Assinar</h2>
+            <p class="ajuda">
+              A assinatura gera um código de verificação e um carimbo no PDF com nome, setor, data e QR code.
+            </p>
+            <button type="button" id="botao-assinar">Assinar documento</button>
+          </section>
+        </div>
+
+        <section id="sem-acoes" class="cartao" hidden>
+          <h2>Ações</h2>
+          <p class="ajuda">
+            Este documento está em outro setor. Só quem é do setor atual pode tramitar, assinar ou baixar o PDF.
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const usuario = exigirLogin();
+
+    // O id do documento vem na URL: documento.html?id=<docId>
+    const docId = new URLSearchParams(window.location.search).get('id');
+    const caminhoDoc = '/documentos/' + encodeURIComponent(docId || '');
+    const msgPagina = document.getElementById('msg-pagina');
+
+    // Mostra os dados do documento e decide se o usuário pode agir sobre ele
+    async function carregarDocumento() {
+      const dados = await api('GET', caminhoDoc);
+      const doc = dados.documento;
+
+      document.getElementById('doc-titulo').textContent = doc.titulo;
+      document.getElementById('doc-tipo').textContent = doc.tipo;
+      document.getElementById('doc-status').innerHTML = seloStatus(doc.status);
+      document.getElementById('doc-setor').textContent = nomeDoSetor(doc.setorAtual);
+      document.getElementById('doc-criado').textContent = doc.criadoPorNome + ' em ' + formatarData(doc.criadoEm);
+      document.getElementById('doc-atualizado').textContent = formatarData(doc.atualizadoEm);
+      document.getElementById('doc-hash').textContent = doc.hashAtual || '(ainda não calculado)';
+      document.getElementById('aviso-processando').hidden = doc.status !== 'AGUARDANDO_ARQUIVO';
+
+      // A API só devolve urlDownload para quem é do setor atual (senão vem null)
+      const linkDownload = document.getElementById('link-download');
+      linkDownload.hidden = !dados.urlDownload;
+      linkDownload.href = dados.urlDownload || '#';
+
+      // Tramitar e assinar: só para membros do setor onde o documento está
+      const noMeuSetor = doc.setorAtual === usuario.setorId;
+      document.getElementById('acoes').hidden = !noMeuSetor;
+      document.getElementById('sem-acoes').hidden = noMeuSetor;
+      if (noMeuSetor) {
+        preencherSetoresDestino(doc.setorAtual);
+      }
+      document.getElementById('conteudo').hidden = false;
+    }
+
+    // Opções de destino: todos os setores, menos o setor onde o documento já está
+    function preencherSetoresDestino(setorAtual) {
+      const outros = setores.filter((setor) => setor.setorId !== setorAtual);
+      document.getElementById('setor-destino').innerHTML =
+        '<option value="">Selecione...</option>' +
+        outros.map((setor) =>
+          `<option value="${escaparHtml(setor.setorId)}">${escaparHtml(setor.nome)} (${escaparHtml(setor.sigla)})</option>`
+        ).join('');
+    }
+
+    // Linha do tempo: criação, tramitações e assinaturas, em ordem de data
+    async function carregarHistorico() {
+      const dados = await api('GET', caminhoDoc + '/historico');
+      const lista = document.getElementById('linha-do-tempo');
+      if (dados.linhaDoTempo.length === 0) {
+        lista.innerHTML = '<li>Nenhum registro ainda. A criação aparece depois que o PDF é processado.</li>';
+        return;
+      }
+      lista.innerHTML = dados.linhaDoTempo.map(montarItemHistorico).join('');
+    }
+
+    // Monta o HTML de um item da linha do tempo conforme o tipo
+    function montarItemHistorico(item) {
+      let texto = '';
+      if (item.tipo === 'CRIACAO') {
+        texto = `<strong>Documento criado</strong> no setor ${escaparHtml(nomeDoSetor(item.setorDestino))}
+          por ${escaparHtml(item.usuarioNome)}`;
+      } else if (item.tipo === 'TRAMITACAO') {
+        texto = `<strong>Tramitado:</strong> ${escaparHtml(nomeDoSetor(item.setorOrigem))}
+          → ${escaparHtml(nomeDoSetor(item.setorDestino))} por ${escaparHtml(item.usuarioNome)}`;
+      } else if (item.tipo === 'ASSINATURA') {
+        const codigo = escaparHtml(item.codigoVerificacao);
+        texto = `<strong>Assinado</strong> por ${escaparHtml(item.usuarioNome)}
+          (${escaparHtml(nomeDoSetor(item.setorId))}) ${seloStatus(item.status)}
+          <br>Código de verificação: <a class="codigo" href="verificar.html?codigo=${encodeURIComponent(item.codigoVerificacao)}">${codigo}</a>`;
+      }
+      if (item.despacho) {
+        texto += `<div class="despacho">Despacho: ${escaparHtml(item.despacho)}</div>`;
+      }
+      return `<li class="item-${escaparHtml(String(item.tipo).toLowerCase())}">
+        <span class="data">${formatarData(item.dataHora)}</span>${texto}</li>`;
+    }
+
+    async function carregarTudo() {
+      try {
+        await carregarDocumento();
+        await carregarHistorico();
+      } catch (erro) {
+        mostrarMensagem(msgPagina, erro.message, 'erro');
+      }
+    }
+
+    // Tramitar: a Lambda confere se o documento ainda está no setor do usuário
+    document.getElementById('form-tramitar').addEventListener('submit', async (evento) => {
+      evento.preventDefault(); // impede o navegador de recarregar a página
+      const setorDestino = document.getElementById('setor-destino').value;
+      const despacho = document.getElementById('despacho').value.trim();
+      try {
+        const resposta = await api('POST', caminhoDoc + '/tramitar', { setorDestino, despacho });
+        mostrarMensagem(msgPagina, resposta.mensagem || 'Documento tramitado.', 'sucesso');
+        document.getElementById('form-tramitar').reset();
+      } catch (erro) {
+        // Ex.: 409 quando outro usuário tramitou o mesmo documento antes
+        mostrarMensagem(msgPagina, erro.message, 'erro');
+      }
+      // Recarrega para mostrar a situação atual (o documento pode ter saído do setor)
+      await carregarTudo();
+    });
+
+    // Assinar: a API responde 202 na hora; o carimbo no PDF é feito depois pela fila
+    document.getElementById('botao-assinar').addEventListener('click', async () => {
+      if (!confirm('Confirma a assinatura deste documento?')) {
+        return;
+      }
+      try {
+        const resposta = await api('POST', caminhoDoc + '/assinar');
+        mostrarMensagem(msgPagina,
+          'Assinatura registrada (' + resposta.status + '). Código de verificação: ' + resposta.codigoVerificacao +
+          '. O carimbo no PDF leva alguns segundos: clique em Atualizar para ver a assinatura CONCLUÍDA.',
+          'sucesso');
+        await carregarTudo();
+      } catch (erro) {
+        mostrarMensagem(msgPagina, erro.message, 'erro');
+      }
+    });
+
+    document.getElementById('botao-atualizar').addEventListener('click', () => {
+      mostrarMensagem(msgPagina, '', '');
+      carregarTudo();
+    });
+
+    async function iniciar() {
+      await carregarSetores(); // para mostrar nomes de setores e montar o select de destino
+      preencherCabecalho(usuario);
+      if (!docId) {
+        mostrarMensagem(msgPagina, 'Nenhum documento informado no endereço da página.', 'erro');
+        return;
+      }
+      await carregarTudo();
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>
