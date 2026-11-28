@@ -1,21 +1,48 @@
-/* Estilo do SGD Lite: visual simples, sem bibliotecas externas. */
+/* Estilo do SGD Lite.
+   CSS puro: sem bibliotecas, sem fontes externas (o site roda offline no LocalStack).
+   Organização: cores → base → cabeçalho → estrutura → componentes → telas específicas. */
 
-/* Cores usadas em todo o site */
+/* ==================== Cores e medidas (usadas em todo o site) ==================== */
 :root {
-  --azul: #1f4e79;
-  --azul-claro: #e8f0f8;
-  --fundo: #f4f6f8;
-  --texto: #222;
-  --cinza: #666;
-  --borda: #d9dee3;
-  --verde: #1e7d32;
-  --verde-claro: #e6f4ea;
-  --vermelho: #b3261e;
-  --vermelho-claro: #fce8e6;
-  --amarelo: #8a5a00;
-  --amarelo-claro: #fff4d6;
+  /* Azul-petróleo institucional + âmbar de destaque */
+  --primaria: #0f5466;
+  --primaria-escura: #0a3a47;
+  --primaria-clara: #e3eff2;
+  --destaque: #f2a93b;
+  --destaque-escuro: #d98f1f;
+  --destaque-claro: #fdf1dc;
+
+  --fundo: #f2f5f7;
+  --superficie: #ffffff;
+  --superficie-suave: #f8fafb;
+  --texto: #1d2b36;
+  --texto-suave: #5d6d7a;
+  --borda: #e1e7ec;
+  --borda-forte: #c9d3db;
+
+  --verde: #157347;
+  --verde-claro: #e3f5ea;
+  --verde-borda: #b5e2c6;
+  --vermelho: #b42318;
+  --vermelho-claro: #fdecea;
+  --vermelho-borda: #f5c2bc;
+  --amarelo: #8f5b00;
+  --amarelo-claro: #fff5dc;
+  --amarelo-borda: #f6dc9b;
+  --azul: #1f5fae;
+  --azul-claro: #e8f1fc;
+  --azul-borda: #bcd5f3;
+
+  --foco: rgba(15, 84, 102, 0.22);
+  --raio: 14px;
+  --sombra: 0 1px 2px rgba(16, 42, 56, 0.06), 0 6px 18px rgba(16, 42, 56, 0.06);
+  --sombra-forte: 0 10px 30px rgba(6, 30, 40, 0.25);
+
+  --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
 }
 
+/* ==================== Base ==================== */
 * {
   box-sizing: border-box;
 }
@@ -27,178 +54,392 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-family: var(--fonte);
+  font-size: 15px;
+  line-height: 1.55;
   background: var(--fundo);
   color: var(--texto);
-  line-height: 1.5;
+}
+
+h1,
+h2 {
+  line-height: 1.25;
 }
 
 a {
-  color: var(--azul);
+  color: var(--primaria);
+  text-underline-offset: 3px;
 }
 
-/* ---------- Cabeçalho ---------- */
+a:hover {
+  color: var(--primaria-escura);
+}
 
+/* Ícones SVG desenhados com traço (usam a cor do texto ao redor) */
+.icone {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+
+/* ==================== Cabeçalho das páginas internas ==================== */
 .cabecalho {
-  background: var(--azul);
-  color: #fff;
-  padding: 12px 24px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 20px;
+  gap: 10px 28px;
+  padding: 12px 28px;
+  background: linear-gradient(90deg, var(--primaria-escura), var(--primaria));
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(6, 30, 40, 0.2);
 }
 
-.cabecalho .logo {
-  font-size: 1.3rem;
-  font-weight: bold;
+/* Marca: ícone de documento com "check" + nome do sistema */
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   color: #fff;
   text-decoration: none;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.marca:hover {
+  color: #fff;
+}
+
+.marca-lite {
+  color: var(--destaque);
+}
+
+.marca-icone {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--destaque);
+  color: var(--primaria-escura);
+}
+
+.marca-icone .icone {
+  stroke-width: 2.2;
 }
 
 .cabecalho nav {
   flex: 1;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: 4px;
 }
 
 .cabecalho nav a {
-  color: #fff;
-  opacity: 0.85;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.82);
   text-decoration: none;
+  font-weight: 500;
+}
+
+.cabecalho nav a .icone {
+  width: 18px;
+  height: 18px;
 }
 
 .cabecalho nav a:hover {
-  opacity: 1;
-  text-decoration: underline;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
 }
 
-.cabecalho .usuario {
-  font-size: 0.9rem;
+/* Página atual destacada no menu */
+.cabecalho nav a.ativo {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.usuario {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 0.88rem;
 }
 
 .cabecalho .botao-sair {
+  padding: 6px 12px;
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  padding: 4px 12px;
+  border-color: rgba(255, 255, 255, 0.35);
+  font-weight: 500;
 }
 
-/* ---------- Estrutura da página ---------- */
+.cabecalho .botao-sair:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
 
+/* ==================== Estrutura da página ==================== */
 main {
-  max-width: 1100px;
-  margin: 24px auto;
-  padding: 0 16px;
+  max-width: 1180px;
+  margin: 28px auto;
+  padding: 0 24px;
 }
 
 main.estreito {
-  max-width: 640px;
+  max-width: 720px;
 }
 
-.cartao {
-  background: #fff;
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-  padding: 20px;
-  margin-bottom: 20px;
-}
-
-.cartao h2 {
-  margin-top: 0;
-  font-size: 1.15rem;
-  color: var(--azul);
-}
-
-/* Título do cartão com um botão à direita (ex.: "Atualizar") */
-.titulo-cartao {
+/* Título da página com um botão à direita (ex.: "Atualizar") */
+.titulo-pagina {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 12px;
+  margin-bottom: 22px;
 }
 
-.titulo-cartao h2 {
+.titulo-pagina h1 {
   margin: 0;
+  font-size: 1.7rem;
+  letter-spacing: -0.02em;
 }
 
-/* Duas colunas: conteúdo principal à esquerda e coluna lateral à direita */
+.sobretitulo {
+  margin: 0 0 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+/* Duas colunas: conteúdo principal à esquerda e coluna lateral (340 px) à direita.
+   minmax(0, ...) impede que uma tabela larga estoure a coluna. */
 .grade {
   display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 22px;
   align-items: start;
 }
 
-/* Em telas estreitas (celular) as colunas ficam uma embaixo da outra */
-@media (max-width: 800px) {
-  .grade {
-    grid-template-columns: 1fr;
-  }
+.cartao {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 22px 24px;
+  margin-bottom: 22px;
+}
+
+.cartao h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-size: 1.08rem;
+  color: var(--texto);
+}
+
+.cartao h2 .icone {
+  color: var(--primaria);
 }
 
 .ajuda {
-  color: var(--cinza);
+  color: var(--texto-suave);
   font-size: 0.9rem;
 }
 
-.centro {
-  text-align: center;
+/* Caixa de explicação (ex.: consistência eventual) */
+.nota {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--primaria);
+  border-radius: 0 10px 10px 0;
+  background: var(--primaria-clara);
+  font-size: 0.9rem;
+  color: var(--texto);
 }
 
-/* ---------- Formulários ---------- */
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
 
+/* ==================== Cartões de resumo (caixa de entrada) ==================== */
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.resumo-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+}
+
+.resumo-icone {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--primaria-clara);
+  color: var(--primaria);
+}
+
+.resumo-icone.amarelo {
+  background: var(--amarelo-claro);
+  color: var(--amarelo);
+}
+
+.resumo-icone.destaque {
+  background: var(--destaque-claro);
+  color: var(--destaque-escuro);
+}
+
+.resumo-numero {
+  display: block;
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.resumo-rotulo {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+/* ==================== Formulários ==================== */
 label {
   display: block;
+  margin: 14px 0 6px;
+  font-size: 0.9rem;
   font-weight: 600;
-  margin: 12px 0 4px;
 }
 
 input,
 select,
 textarea {
   width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--borda);
-  border-radius: 6px;
-  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 9px;
   background: #fff;
+  color: var(--texto);
+  font: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: #a9b7c2;
+}
+
+/* Foco visível: borda azul-petróleo e um "halo" ao redor do campo */
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--primaria);
+  box-shadow: 0 0 0 4px var(--foco);
 }
 
 textarea {
-  min-height: 80px;
+  min-height: 96px;
   resize: vertical;
 }
 
-/* Campo e botão na mesma linha (usado no código de verificação) */
+/* Campo de arquivo com borda tracejada e botão estilizado */
+input[type="file"] {
+  padding: 10px;
+  border-style: dashed;
+  background: var(--superficie-suave);
+  cursor: pointer;
+}
+
+input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--primaria);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--primaria);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Campo e botão na mesma linha (código de verificação) */
 .campo-com-botao {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 
 .campo-com-botao input {
   flex: 1;
+  min-width: 0;
 }
 
-/* ---------- Botões ---------- */
-
+/* ==================== Botões ==================== */
 button,
 .botao {
-  display: inline-block;
-  padding: 8px 16px;
-  border: 1px solid var(--azul);
-  border-radius: 6px;
-  background: var(--azul);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--primaria);
   color: #fff;
   font: inherit;
-  cursor: pointer;
+  font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.05s;
 }
 
 button:hover,
 .botao:hover {
-  filter: brightness(1.15);
+  background: var(--primaria-escura);
+  color: #fff;
+}
+
+button:active,
+.botao:active {
+  transform: translateY(1px);
+}
+
+button:focus-visible,
+.botao:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--destaque);
+  outline-offset: 2px;
 }
 
 button:disabled {
@@ -208,18 +449,41 @@ button:disabled {
 
 .botao-secundario {
   background: #fff;
-  color: var(--azul);
+  color: var(--primaria);
+  border-color: var(--borda-forte);
+}
+
+.botao-secundario:hover {
+  background: var(--primaria-clara);
+  border-color: var(--primaria);
+  color: var(--primaria-escura);
+}
+
+/* Botão de ação importante (ex.: Assinar) */
+.botao-destaque {
+  background: var(--destaque);
+  color: #3b2600;
+}
+
+.botao-destaque:hover {
+  background: var(--destaque-escuro);
+  color: #2a1b00;
+}
+
+.botao-largo {
+  width: 100%;
 }
 
 form > button[type="submit"] {
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
-/* ---------- Tabelas ---------- */
-
+/* ==================== Tabelas ==================== */
 /* Em telas estreitas a tabela rola para o lado, sem quebrar a página */
 .tabela-rolagem {
   overflow-x: auto;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
 }
 
 table {
@@ -229,32 +493,61 @@ table {
 
 th,
 td {
+  padding: 12px 14px;
   text-align: left;
-  padding: 8px;
   border-bottom: 1px solid var(--borda);
 }
 
 th {
-  background: var(--azul-claro);
-  font-size: 0.9rem;
+  background: var(--superficie-suave);
+  color: var(--texto-suave);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-/* Linhas clicáveis da tabela de usuários de teste (tela de login) */
-tr[data-email] {
-  cursor: pointer;
+/* Zebra (linhas alternadas) e destaque ao passar o mouse */
+tbody tr:nth-child(even) {
+  background: var(--superficie-suave);
 }
 
-tr[data-email]:hover {
-  background: var(--azul-claro);
+tbody tr:hover {
+  background: var(--primaria-clara);
 }
 
-/* ---------- Mensagens de sucesso, erro e informação ---------- */
+tbody tr:last-child td {
+  border-bottom: none;
+}
 
+td.titulo-doc {
+  min-width: 180px;
+  font-weight: 600;
+}
+
+td.vazio {
+  padding: 32px 14px;
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+.link-abrir {
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+/* ==================== Mensagens de sucesso, erro e informação ==================== */
 .mensagem {
-  padding: 10px 14px;
-  border-radius: 6px;
-  margin: 12px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 12px 14px;
   border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 0.93rem;
 }
 
 /* Mensagem sem texto fica escondida */
@@ -262,176 +555,648 @@ tr[data-email]:hover {
   display: none;
 }
 
+/* Ícone redondo à esquerda da mensagem */
+.mensagem::before {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 .mensagem.sucesso {
   background: var(--verde-claro);
+  border-color: var(--verde-borda);
   color: var(--verde);
-  border-color: var(--verde);
+}
+
+.mensagem.sucesso::before {
+  content: "✓";
+  background: var(--verde);
 }
 
 .mensagem.erro {
   background: var(--vermelho-claro);
+  border-color: var(--vermelho-borda);
   color: var(--vermelho);
-  border-color: var(--vermelho);
+}
+
+.mensagem.erro::before {
+  content: "!";
+  background: var(--vermelho);
 }
 
 .mensagem.info {
   background: var(--azul-claro);
+  border-color: var(--azul-borda);
   color: var(--azul);
-  border-color: var(--azul);
 }
 
-/* ---------- Selos de status ---------- */
+.mensagem.info::before {
+  content: "i";
+  background: var(--azul);
+  font-family: Georgia, serif;
+}
 
+/* ==================== Selos de status e etiquetas ==================== */
 .selo {
-  display: inline-block;
-  padding: 2px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.78rem;
+  font-weight: 700;
   white-space: nowrap;
+}
+
+/* Bolinha colorida antes do texto do selo */
+.selo::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 /* Verde: pronto (documento ativo, assinatura concluída) */
 .selo-ativo,
 .selo-concluida {
   background: var(--verde-claro);
+  border-color: var(--verde-borda);
   color: var(--verde);
 }
 
-/* Amarelo: ainda sendo processado em segundo plano */
+/* Amarelo: ainda sendo processado em segundo plano (a bolinha pisca) */
 .selo-aguardando_arquivo,
 .selo-pendente {
   background: var(--amarelo-claro);
+  border-color: var(--amarelo-borda);
   color: var(--amarelo);
 }
 
-/* ---------- Dados do documento (lista de rótulo: valor) ---------- */
+.selo-aguardando_arquivo::before,
+.selo-pendente::before {
+  animation: piscar 1.2s ease-in-out infinite;
+}
 
+@keyframes piscar {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* Etiqueta neutra (tipo do documento, perfil do usuário) */
+.etiqueta {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--primaria-clara);
+  color: var(--primaria);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.etiqueta.admin {
+  background: var(--destaque-claro);
+  color: #8a5a00;
+}
+
+/* ==================== Lista de dados (rótulo: valor) ==================== */
 .dados {
   display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: 6px 12px;
-  margin: 0 0 12px;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 10px 16px;
+  margin: 0;
 }
 
 .dados dt {
+  color: var(--texto-suave);
+  font-size: 0.88rem;
   font-weight: 600;
-  color: var(--cinza);
 }
 
 .dados dd {
   margin: 0;
 }
 
-@media (max-width: 600px) {
-  .dados {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* Hashes e códigos: fonte de largura fixa e quebra em qualquer ponto */
 .codigo {
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--fonte-mono);
+  font-size: 0.84rem;
   word-break: break-all;
-  font-size: 0.85rem;
 }
 
-/* ---------- Linha do tempo ---------- */
+dd.codigo {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--superficie-suave);
+  border: 1px solid var(--borda);
+}
 
+/* ==================== Linha do tempo ==================== */
 .linha-do-tempo {
-  list-style: none;
   margin: 0;
   padding: 0;
-  border-left: 3px solid var(--borda);
+  list-style: none;
+}
+
+/* Linha vertical que liga um marcador ao próximo (o último item não tem) */
+.linha-do-tempo li::after {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 40px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--borda);
+}
+
+.linha-do-tempo li:last-child::after {
+  display: none;
 }
 
 .linha-do-tempo li {
   position: relative;
-  padding: 0 0 18px 20px;
+  min-height: 38px;
+  padding: 0 0 24px 54px;
 }
 
-/* Bolinha colorida de cada item */
+.linha-do-tempo li:last-child {
+  padding-bottom: 0;
+}
+
+/* Marcador redondo com um ícone por tipo de evento */
 .linha-do-tempo li::before {
-  content: "";
+  content: "•";
   position: absolute;
-  left: -8px;
-  top: 6px;
-  width: 13px;
-  height: 13px;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: var(--azul);
+  background: var(--texto-suave);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  box-shadow: 0 0 0 4px var(--superficie);
 }
 
-.linha-do-tempo .item-criacao::before {
-  background: var(--cinza);
+.linha-do-tempo li.item-criacao::before {
+  content: "+";
+  background: #5b7083;
+  font-size: 1.3rem;
 }
 
-.linha-do-tempo .item-assinatura::before {
+.linha-do-tempo li.item-tramitacao::before {
+  content: "→";
+  background: var(--primaria);
+}
+
+.linha-do-tempo li.item-assinatura::before {
+  content: "✎";
   background: var(--verde);
 }
 
 .linha-do-tempo .data {
   display: block;
-  font-size: 0.85rem;
-  color: var(--cinza);
+  margin-bottom: 2px;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
 }
 
 .despacho {
-  background: var(--fundo);
-  border-radius: 6px;
-  padding: 6px 10px;
-  margin-top: 4px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--destaque);
+  border-radius: 0 8px 8px 0;
+  background: var(--superficie-suave);
+  font-size: 0.92rem;
   font-style: italic;
 }
 
-/* ---------- Notificações ---------- */
-
+/* ==================== Notificações ==================== */
 .lista-notificacoes {
-  list-style: none;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 .lista-notificacoes li {
-  padding: 8px 0;
+  position: relative;
+  padding: 10px 0 10px 20px;
   border-bottom: 1px solid var(--borda);
-  font-size: 0.95rem;
+  font-size: 0.92rem;
+}
+
+.lista-notificacoes li:last-child {
+  border-bottom: none;
+}
+
+/* Bolinha âmbar à esquerda de cada aviso */
+.lista-notificacoes li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 18px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--destaque);
 }
 
 .lista-notificacoes .data {
   display: block;
-  font-size: 0.8rem;
-  color: var(--cinza);
+  font-size: 0.78rem;
+  color: var(--texto-suave);
 }
 
-/* ---------- Resultado da verificação do arquivo ---------- */
+/* ==================== Tela do documento ==================== */
+.cabecalho-documento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
 
-.resultado {
-  padding: 16px;
-  border-radius: 8px;
-  font-weight: bold;
+.doc-icone {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  background: var(--primaria-clara);
+  color: var(--primaria);
+}
+
+.doc-icone .icone {
+  width: 30px;
+  height: 30px;
+}
+
+.doc-info {
+  flex: 1;
+  min-width: 200px;
+}
+
+.doc-info h1 {
+  margin: 6px 0 8px;
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.doc-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ==================== Verificação pública ==================== */
+/* Faixa colorida no topo da página de verificação */
+.faixa {
+  padding: 44px 24px 72px;
+  background: radial-gradient(circle at 15% 0%, rgba(242, 169, 59, 0.25), transparent 45%),
+    linear-gradient(135deg, var(--primaria-escura), var(--primaria));
+  color: #fff;
+  text-align: center;
+}
+
+.faixa h1 {
+  margin: 12px 0 6px;
+  font-size: 1.8rem;
+  letter-spacing: -0.02em;
+}
+
+.faixa p {
+  max-width: 560px;
+  margin: 0 auto;
+  opacity: 0.85;
+}
+
+.faixa-icone {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.faixa-icone .icone {
+  width: 34px;
+  height: 34px;
+}
+
+/* O conteúdo "sobe" um pouco por cima da faixa */
+main.sobreposto {
+  position: relative;
+  margin-top: -44px;
+}
+
+.campo-codigo {
+  font-family: var(--fonte-mono);
+  font-size: 1.2rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Topo verde do cartão de assinatura encontrada */
+.resultado-topo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: -22px -24px 20px;
+  padding: 18px 24px;
+  border-radius: var(--raio) var(--raio) 0 0;
+  border-bottom: 1px solid var(--verde-borda);
+  background: var(--verde-claro);
+  color: var(--verde);
+}
+
+.resultado-topo strong {
+  display: block;
   font-size: 1.1rem;
-  margin-top: 12px;
+}
+
+.resultado-topo span {
+  font-size: 0.9rem;
+}
+
+.resultado-topo .icone {
+  width: 36px;
+  height: 36px;
+}
+
+/* Resultado da conferência do arquivo: verde (autêntico) ou vermelho (alterado) */
+.resultado {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 2px solid;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.resultado::before {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 1.4rem;
 }
 
 .resultado.ok {
   background: var(--verde-claro);
+  border-color: var(--verde);
   color: var(--verde);
-  border: 2px solid var(--verde);
+}
+
+.resultado.ok::before {
+  content: "✓";
+  background: var(--verde);
 }
 
 .resultado.falha {
   background: var(--vermelho-claro);
+  border-color: var(--vermelho);
   color: var(--vermelho);
-  border: 2px solid var(--vermelho);
 }
 
-/* ---------- Tela de login ---------- */
-
-.pagina-login main {
-  max-width: 600px;
+.resultado.falha::before {
+  content: "✕";
+  background: var(--vermelho);
 }
 
-.cabecalho .subtitulo {
-  opacity: 0.85;
+.hash-arquivo {
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+/* ==================== Tela de login ==================== */
+.pagina-login {
+  min-height: 100vh;
+  background: radial-gradient(circle at 10% 0%, rgba(242, 169, 59, 0.28), transparent 40%),
+    radial-gradient(circle at 100% 100%, rgba(255, 255, 255, 0.08), transparent 45%),
+    linear-gradient(160deg, var(--primaria-escura) 0%, var(--primaria) 55%, #16798f 100%);
+}
+
+.login {
+  max-width: 470px;
+  margin: 0 auto;
+  padding: 48px 16px;
+}
+
+.login-marca {
+  margin-bottom: 24px;
+  text-align: center;
+  color: #fff;
+}
+
+.login-marca .marca-icone {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+  border-radius: 18px;
+  box-shadow: var(--sombra-forte);
+}
+
+.login-marca .marca-icone .icone {
+  width: 34px;
+  height: 34px;
+}
+
+.login-marca h1 {
+  margin: 0;
+  font-size: 2.1rem;
+  letter-spacing: -0.02em;
+}
+
+.login-marca p {
+  margin: 4px 0 0;
+  opacity: 0.8;
+}
+
+.login .cartao {
+  box-shadow: var(--sombra-forte);
+}
+
+/* Usuários de teste: botões que preenchem o formulário */
+.usuarios-teste {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* deixa o texto longo encolher com "..." */
+  gap: 8px;
+}
+
+.usuario-teste {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--texto);
+  font-weight: 400;
+  text-align: left;
+}
+
+.usuario-teste:hover {
+  border-color: var(--primaria);
+  background: var(--primaria-clara);
+  color: var(--texto);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primaria);
+  color: #fff;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.usuario-teste-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.usuario-teste-info strong,
+.usuario-teste-info small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usuario-teste-info small {
+  color: var(--texto-suave);
+}
+
+.link-claro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff;
+  font-weight: 500;
+}
+
+.link-claro:hover {
+  color: var(--destaque);
+}
+
+/* ==================== Telas estreitas (tablet e celular) ==================== */
+@media (max-width: 860px) {
+  /* As colunas ficam uma embaixo da outra */
+  .grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 14.5px;
+  }
+
+  .cabecalho {
+    padding: 10px 16px;
+    gap: 8px 12px;
+  }
+
+  /* O menu vai para uma linha própria, abaixo da marca */
+  .cabecalho nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .cabecalho nav a {
+    padding: 6px 8px;
+  }
+
+  /* Nome do usuário ocupa o espaço entre a marca e o Sair e encolhe com "..." */
+  .usuario {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: flex-end;
+    padding: 0;
+    background: none;
+  }
+
+  #usuario-logado {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  main {
+    margin: 20px auto;
+    padding: 0 16px;
+  }
+
+  .cartao {
+    padding: 18px 16px;
+  }
+
+  .resultado-topo {
+    margin: -18px -16px 18px;
+    padding: 16px;
+  }
+
+  .titulo-pagina h1 {
+    font-size: 1.4rem;
+  }
+
+  .doc-info h1 {
+    font-size: 1.25rem;
+  }
+
+  .doc-icone {
+    display: none;
+  }
+
+  .dados {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .dados dd {
+    margin-bottom: 10px;
+  }
+
+  .faixa {
+    padding: 32px 16px 64px;
+  }
+
+  .faixa h1 {
+    font-size: 1.45rem;
+  }
 }
