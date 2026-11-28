@@ -1,0 +1,81 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "TabelasDoSgd",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:BatchGetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:Query",
+        "dynamodb:Scan"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:000000000000:table/Documentos",
+        "arn:aws:dynamodb:us-east-1:000000000000:table/Documentos/index/*",
+        "arn:aws:dynamodb:us-east-1:000000000000:table/Tramitacoes",
+        "arn:aws:dynamodb:us-east-1:000000000000:table/Assinaturas",
+        "arn:aws:dynamodb:us-east-1:000000000000:table/Assinaturas/index/*",
+        "arn:aws:dynamodb:us-east-1:000000000000:table/Usuarios",
+        "arn:aws:dynamodb:us-east-1:000000000000:table/Usuarios/index/*",
+        "arn:aws:dynamodb:us-east-1:000000000000:table/Setores",
+        "arn:aws:dynamodb:us-east-1:000000000000:table/Notificacoes"
+      ]
+    },
+    {
+      "Sid": "ArquivosPdf",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion",
+        "s3:PutObject"
+      ],
+      "Resource": "arn:aws:s3:::sgd-documentos/*"
+    },
+    {
+      "Sid": "PublicarEventos",
+      "Effect": "Allow",
+      "Action": "sns:Publish",
+      "Resource": "arn:aws:sns:us-east-1:000000000000:eventos-documento"
+    },
+    {
+      "Sid": "FilasNotificacoesEAssinaturas",
+      "Effect": "Allow",
+      "Action": [
+        "sqs:SendMessage",
+        "sqs:ReceiveMessage",
+        "sqs:DeleteMessage",
+        "sqs:GetQueueAttributes"
+      ],
+      "Resource": [
+        "arn:aws:sqs:us-east-1:000000000000:notificacoes",
+        "arn:aws:sqs:us-east-1:000000000000:assinaturas.fifo"
+      ]
+    },
+    {
+      "Sid": "EnviarEmailComoSistema",
+      "Effect": "Allow",
+      "Action": [
+        "ses:SendEmail",
+        "ses:SendRawEmail"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": { "ses:FromAddress": "nao-responda@sgdlite.local" }
+      }
+    },
+    {
+      "Sid": "Logs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:us-east-1:000000000000:*"
+    }
+  ]
+}
