@@ -1,0 +1,47 @@
+# SGD Lite — ambiente local com LocalStack
+#
+# Como usar:
+#   1) copie .env.example para .env e coloque o seu LOCALSTACK_AUTH_TOKEN
+#   2) docker compose up
+#
+# Ordem de subida:
+#   1) empacotar-lambdas: gera build/lambdas.zip e termina.
+#   2) localstack: sobe a "AWS local" e, quando fica pronto, roda o
+#      infra/init-aws.sh, que cria todos os recursos (tabelas, filas, Lambdas, API...).
+
+services:
+  # Container descartável: instala as dependências e monta o zip único das Lambdas
+  empacotar-lambdas:
+    image: node:22-alpine
+    command: sh /scripts/empacotar-lambdas.sh
+    volumes:
+      - ./backend:/app:ro       # código do backend (somente leitura)
+      - ./scripts:/scripts:ro   # script de empacotamento
+      - ./build:/build          # saída: build/lambdas.zip
+
+  localstack:
+    image: localstack/localstack
+    container_name: localstack-main   # nome padrão usado pelo LocalStack
+    depends_on:
+      empacotar-lambdas:
+        # Só sobe depois que o zip foi gerado sem erro
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:4566:4566"            # porta única de todos os serviços da AWS
+      - "127.0.0.1:4510-4559:4510-4559"  # faixa de portas extras (padrão do LocalStack)
+    environment:
+      # Desde 2026 o LocalStack exige uma conta e um token (https://app.localstack.cloud)
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN:?Defina o LOCALSTACK_AUTH_TOKEN no arquivo .env}
+      # DEBUG=1 mostra mais detalhes no log (inclusive a saída das Lambdas)
+      - DEBUG=${DEBUG:-0}
+    volumes:
+      # O LocalStack roda cada Lambda em um container próprio,
+      # por isso precisa acessar o Docker da máquina
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Script que cria todos os recursos quando o LocalStack fica pronto
+      # (precisa ter permissão de execução: chmod +x infra/init-aws.sh)
+      - ./infra/init-aws.sh:/etc/localstack/init/ready.d/init-aws.sh
+      # Arquivos que o init-aws.sh usa lá dentro
+      - ./infra/politicas:/opt/sgd/politicas:ro   # políticas IAM (JSON)
+      - ./build:/opt/sgd/build:ro                 # lambdas.zip
+      - ./frontend:/opt/sgd/frontend:ro           # site enviado para o bucket sgd-frontend
