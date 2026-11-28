@@ -59,6 +59,7 @@ Toda operação tem duas partes:
 │       └── handlers/            uma Lambda por arquivo
 ├── frontend/                    site estático (HTML + CSS + JS puro)
 ├── scripts/
+│   ├── desligar.sh              desliga tudo, inclusive os containers das Lambdas
 │   ├── empacotar-lambdas.sh     gera build/lambdas.zip (roda dentro de um container Node)
 │   └── testar-fluxo.py          teste de ponta a ponta pela API
 ├── exemplos/oficio-exemplo.pdf  PDF para usar na demonstração
@@ -101,8 +102,10 @@ O que acontece por trás:
 
 Para desligar:
 ```bash
-docker compose down
+./scripts/desligar.sh
 ```
+
+O script roda o `docker compose down` e também apaga os containers das Lambdas. Eles são criados pelo próprio LocalStack, fora do `docker-compose.yml`, e o LocalStack não termina de apagá-los ao desligar. Só com o `docker compose down`, eles continuariam rodando no Docker.
 
 ### Usuários de teste (senha de todos: `senha123`)
 
@@ -205,7 +208,8 @@ awslocal logs filter-log-events --log-group-name /aws/lambda/carimbarPdf --query
 | `Defina o LOCALSTACK_AUTH_TOKEN no arquivo .env` | Crie o `.env` a partir do `.env.example` e cole o token |
 | A página não abre ou mostra `NoSuchBucket` | O LocalStack ainda está criando os recursos: espere "SGD Lite pronto!" no log |
 | Erro 502 ou "Internal server error" numa ação | A Lambda demorou para iniciar o container (*cold start*). O `init-aws.sh` já aquece todas no final; se acontecer, espere alguns segundos e tente de novo |
-| Log com `Permission denied` no `init-aws.sh` | No WSL: `chmod +x infra/init-aws.sh`, depois `docker compose down` e `docker compose up -d` |
+| Log com `Permission denied` no `init-aws.sh` | No WSL: `chmod +x infra/init-aws.sh`, depois `./scripts/desligar.sh` e `docker compose up -d` |
+| Containers `localstack-main-lambda-...` continuam no Docker depois de desligar | O `docker compose down` não apaga os containers das Lambdas. Desligue com `./scripts/desligar.sh`, que apaga tudo |
 | Erro estranho de `\r` nos scripts `.sh` | O arquivo ficou com quebra de linha do Windows (CRLF). No WSL: `sed -i 's/\r$//' infra/init-aws.sh scripts/*.sh` |
 | Frontend diz que não consegue falar com a API | Confira se o log mostrou "SGD Lite pronto!". Se o seu roteador bloquear o endereço `*.localhost.localstack.cloud`, troque a `API_URL` em [`frontend/config.js`](frontend/config.js) por `http://localhost:4566/_aws/execute-api/sgdlite/dev` e reenvie o site: `awslocal s3 sync /opt/sgd/frontend s3://sgd-frontend` (com o atalho `awslocal` acima) |
 | Quero ver a saída das Lambdas no log | Rode com `DEBUG=1 docker compose up -d` |
