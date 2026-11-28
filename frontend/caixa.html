@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caixa de entrada — SGD Lite</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="cabecalho">
+    <a class="logo" href="caixa.html">SGD Lite</a>
+    <nav>
+      <a href="caixa.html">Caixa de entrada</a>
+      <a href="admin.html" id="link-admin" hidden>Administração</a>
+      <a href="verificar.html">Verificar documento</a>
+    </nav>
+    <span class="usuario" id="usuario-logado"></span>
+    <button type="button" class="botao-sair" onclick="sair()">Sair</button>
+  </header>
+
+  <main>
+    <div class="grade">
+      <!-- Coluna principal: documentos que estão no setor do usuário -->
+      <section class="cartao">
+        <div class="titulo-cartao">
+          <h2 id="titulo-caixa">Caixa de entrada</h2>
+          <button type="button" class="botao-secundario" id="botao-atualizar">Atualizar</button>
+        </div>
+        <p class="ajuda">
+          Um documento recém-enviado aparece como <strong>Aguardando arquivo</strong> por alguns segundos.
+          O upload no S3 dispara a Lambda <em>processarUpload</em>, que calcula o hash do PDF e muda o
+          status para <strong>Ativo</strong> em segundo plano (consistência eventual). Clique em
+          <strong>Atualizar</strong> para ver a mudança.
+        </p>
+        <p id="msg-caixa" class="mensagem"></p>
+        <div class="tabela-rolagem">
+          <table>
+            <thead>
+              <tr><th>Título</th><th>Tipo</th><th>Status</th><th>Última atualização</th><th></th></tr>
+            </thead>
+            <tbody id="tabela-caixa">
+              <tr><td colspan="5">Carregando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Coluna lateral: novo documento e notificações -->
+      <div>
+        <section class="cartao">
+          <h2>Novo documento</h2>
+          <form id="form-novo">
+            <label for="titulo">Título</label>
+            <input id="titulo" required maxlength="200">
+
+            <label for="tipo">Tipo</label>
+            <select id="tipo">
+              <option>Ofício</option>
+              <option>Memorando</option>
+              <option>Despacho</option>
+              <option>Requerimento</option>
+              <option>Outro</option>
+            </select>
+
+            <label for="arquivo">Arquivo PDF</label>
+            <input type="file" id="arquivo" accept="application/pdf" required>
+
+            <button type="submit">Criar documento</button>
+          </form>
+          <p id="msg-novo" class="mensagem"></p>
+        </section>
+
+        <section class="cartao">
+          <h2>Notificações</h2>
+          <ul id="lista-notificacoes" class="lista-notificacoes">
+            <li>Carregando...</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const usuario = exigirLogin();
+
+    const msgCaixa = document.getElementById('msg-caixa');
+    const msgNovo = document.getElementById('msg-novo');
+    const formNovo = document.getElementById('form-novo');
+
+    // Lista os documentos que estão no setor do usuário (mais recentes primeiro)
+    async function carregarCaixa() {
+      const tabela = document.getElementById('tabela-caixa');
+      try {
+        const dados = await api('GET', '/setores/' + encodeURIComponent(usuario.setorId) + '/caixa-entrada');
+        mostrarMensagem(msgCaixa, '', '');
+
+        if (dados.documentos.length === 0) {
+          tabela.innerHTML = '<tr><td colspan="5">Nenhum documento neste setor.</td></tr>';
+          return;
+        }
+        // Uma linha da tabela para cada documento
+        tabela.innerHTML = dados.documentos.map((doc) => `
+          <tr>
+            <td>${escaparHtml(doc.titulo)}</td>
+            <td>${escaparHtml(doc.tipo)}</td>
+            <td>${seloStatus(doc.status)}</td>
+            <td>${formatarData(doc.atualizadoEm)}</td>
+            <td><a href="documento.html?id=${encodeURIComponent(doc.docId)}">Abrir</a></td>
+          </tr>`).join('');
+      } catch (erro) {
+        mostrarMensagem(msgCaixa, erro.message, 'erro');
+      }
+    }
+
+    // Avisos gerados pela Lambda notificar quando um documento chega ou é assinado
+    async function carregarNotificacoes() {
+      const lista = document.getElementById('lista-notificacoes');
+      try {
+        const dados = await api('GET', '/notificacoes');
+        if (dados.notificacoes.length === 0) {
+          lista.innerHTML = '<li>Nenhuma notificação.</li>';
+          return;
+        }
+        lista.innerHTML = dados.notificacoes.map((notificacao) => `
+          <li>
+            <span class="data">${formatarData(notificacao.dataHora)}</span>
+            ${escaparHtml(notificacao.mensagem)}
+            ${notificacao.docId ? `<a href="documento.html?id=${encodeURIComponent(notificacao.docId)}">ver</a>` : ''}
+          </li>`).join('');
+      } catch (erro) {
+        lista.innerHTML = '<li>' + escaparHtml(erro.message) + '</li>';
+      }
+    }
+
+    // Criar documento em dois passos:
+    // 1) a API grava os dados e devolve uma URL pré-assinada;
+    // 2) o navegador envia o PDF direto para o S3 (sem passar pelo API Gateway nem pela Lambda).
+    formNovo.addEventListener('submit', async (evento) => {
+      evento.preventDefault(); // impede o navegador de recarregar a página
+      const titulo = document.getElementById('titulo').value.trim();
+      const tipo = document.getElementById('tipo').value;
+      const arquivo = document.getElementById('arquivo').files[0];
+
+      if (!arquivo || arquivo.type !== 'application/pdf') {
+        mostrarMensagem(msgNovo, 'Escolha um arquivo PDF.', 'erro');
+        return;
+      }
+
+      const botao = formNovo.querySelector('button');
+      botao.disabled = true;
+      try {
+        mostrarMensagem(msgNovo, 'Criando o documento...', 'info');
+        const resposta = await api('POST', '/documentos', { titulo, tipo });
+
+        // A URL vale 5 minutos e foi assinada para o tipo application/pdf,
+        // por isso o cabeçalho Content-Type precisa ser exatamente esse
+        mostrarMensagem(msgNovo, 'Enviando o PDF para o S3...', 'info');
+        const envio = await fetch(resposta.urlUpload, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/pdf' },
+          body: arquivo,
+        });
+        if (!envio.ok) {
+          throw new Error('O S3 recusou o envio do PDF (código ' + envio.status + ').');
+        }
+
+        mostrarMensagem(msgNovo, 'Documento criado! Em alguns segundos ele fica Ativo: clique em Atualizar.', 'sucesso');
+        formNovo.reset();
+        await carregarCaixa();
+      } catch (erro) {
+        mostrarMensagem(msgNovo, erro.message, 'erro');
+      } finally {
+        botao.disabled = false;
+      }
+    });
+
+    document.getElementById('botao-atualizar').addEventListener('click', () => {
+      carregarCaixa();
+      carregarNotificacoes();
+    });
+
+    async function iniciar() {
+      await carregarSetores(); // para mostrar o nome do setor em vez do id
+      preencherCabecalho(usuario);
+      document.getElementById('titulo-caixa').textContent = 'Caixa de entrada — ' + nomeDoSetor(usuario.setorId);
+      carregarCaixa();
+      carregarNotificacoes();
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>
