@@ -1,0 +1,12 @@
+# Dependências e pacote gerado das Lambdas
+node_modules/
+build/
+
+# Token do LocalStack (nunca vai para o GitHub)
+.env
+
+# Arquivos do sistema/editor
+.DS_Store
+Thumbs.db
+.vscode/
+~$*

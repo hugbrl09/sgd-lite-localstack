@@ -1,0 +1,5 @@
+# Força quebra de linha LF: scripts .sh com CRLF quebram dentro do container
+* text=auto eol=lf
+*.pdf binary
+*.docx binary
+*.png binary
