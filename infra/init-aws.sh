@@ -654,6 +654,29 @@ awslocal dynamodb put-item --table-name Usuarios --item '{
 
 
 # -----------------------------------------------------------------------------
+echo "==> Aquecendo as Lambdas (evita a demora no primeiro acesso)"
+# -----------------------------------------------------------------------------
+# A primeira chamada de cada Lambda cria o container dela (cold start), o que
+# pode levar vários segundos. Chamamos cada uma uma vez agora, com um evento
+# "vazio" que não altera nada: as da API respondem 401 (sem token) e as das
+# filas recebem uma lista de mensagens vazia. O "&" chama todas ao mesmo tempo
+# e o "wait" espera todas terminarem.
+echo '{"pathParameters": {"id": "aquecimento", "codigo": "aquecimento"}}' > /tmp/evento-api.json
+echo '{"Records": []}' > /tmp/evento-fila.json
+
+for nome in login criarDocumento obterDocumento historico tramitar assinar \
+            listarSetores caixaEntrada listarNotificacoes verificar administrar; do
+  awslocal lambda invoke --function-name "$nome" \
+    --payload file:///tmp/evento-api.json /tmp/saida-"$nome".json > /dev/null &
+done
+for nome in processarUpload carimbarPdf notificar auditar; do
+  awslocal lambda invoke --function-name "$nome" \
+    --payload file:///tmp/evento-fila.json /tmp/saida-"$nome".json > /dev/null &
+done
+wait
+
+
+# -----------------------------------------------------------------------------
 # Resumo
 # -----------------------------------------------------------------------------
 cat <<EOF
