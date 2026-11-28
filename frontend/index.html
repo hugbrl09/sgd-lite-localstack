@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar — SGD Lite</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body class="pagina-login">
+  <header class="cabecalho">
+    <span class="logo">SGD Lite</span>
+    <span class="subtitulo">Sistema de Gestão de Documentos</span>
+  </header>
+
+  <main>
+    <section class="cartao">
+      <h2>Entrar</h2>
+      <form id="form-login">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" required autocomplete="username">
+
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" required autocomplete="current-password">
+
+        <button type="submit">Entrar</button>
+      </form>
+      <p id="msg-login" class="mensagem"></p>
+    </section>
+
+    <section class="cartao">
+      <h2>Usuários de teste</h2>
+      <p class="ajuda">Senha de todos: <strong>senha123</strong>. Clique em uma linha para preencher o formulário.</p>
+      <div class="tabela-rolagem">
+        <table>
+          <thead>
+            <tr><th>Nome</th><th>E-mail</th><th>Setor</th><th>Perfil</th></tr>
+          </thead>
+          <tbody>
+            <tr data-email="ana@sgd.local"><td>Ana Souza</td><td>ana@sgd.local</td><td>Protocolo Geral</td><td>Servidor</td></tr>
+            <tr data-email="bruno@sgd.local"><td>Bruno Lima</td><td>bruno@sgd.local</td><td>Assessoria Jurídica</td><td>Servidor</td></tr>
+            <tr data-email="carla@sgd.local"><td>Carla Mendes</td><td>carla@sgd.local</td><td>Gabinete</td><td>Servidor</td></tr>
+            <tr data-email="admin@sgd.local"><td>Administrador</td><td>admin@sgd.local</td><td>Gabinete</td><td>Administrador</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="centro">
+      <a href="verificar.html">Verificar a autenticidade de um documento (não precisa de login)</a>
+    </p>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const formLogin = document.getElementById('form-login');
+    const msgLogin = document.getElementById('msg-login');
+
+    formLogin.addEventListener('submit', async (evento) => {
+      evento.preventDefault(); // impede o navegador de recarregar a página
+      const email = document.getElementById('email').value.trim();
+      const senha = document.getElementById('senha').value;
+      const botao = formLogin.querySelector('button');
+
+      botao.disabled = true;
+      mostrarMensagem(msgLogin, 'Entrando...', 'info');
+      try {
+        // A Lambda login confere a senha e devolve o token JWT e os dados do usuário
+        const resposta = await api('POST', '/login', { email, senha });
+        salvarSessao(resposta.token, resposta.usuario);
+
+        // O administrador começa na página de administração (e também pode ir à caixa)
+        if (resposta.usuario.perfil === 'ADMIN') {
+          window.location.href = 'admin.html';
+        } else {
+          window.location.href = 'caixa.html';
+        }
+      } catch (erro) {
+        mostrarMensagem(msgLogin, erro.message, 'erro');
+        botao.disabled = false;
+      }
+    });
+
+    // Clicar em um usuário de teste preenche o formulário (atalho para a apresentação)
+    document.querySelectorAll('tr[data-email]').forEach((linha) => {
+      linha.addEventListener('click', () => {
+        document.getElementById('email').value = linha.dataset.email;
+        document.getElementById('senha').value = 'senha123';
+      });
+    });
+  </script>
+</body>
+</html>
