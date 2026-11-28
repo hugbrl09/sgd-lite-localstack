@@ -420,6 +420,9 @@ uri_lambda() {
 
 # Autorizador: antes das rotas protegidas, o API Gateway chama a Lambda
 # autorizador com o cabeçalho Authorization. Cache 0 = valida o token toda vez.
+# ATENÇÃO: no plano Hobby o LocalStack cria o autorizador, mas não o executa.
+# Por isso cada Lambda também confere o token (usuarioDaRequisicao) e responde 401.
+# Na AWS real (ou no plano Student) o autorizador barra antes de chamar a Lambda.
 AUTORIZADOR_ID=$(awslocal apigateway create-authorizer \
   --rest-api-id "$API_ID" \
   --name autorizador \
