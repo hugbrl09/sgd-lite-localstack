@@ -12,6 +12,9 @@
 set -euo pipefail   # para no primeiro erro (e se usar variável que não existe)
 
 export AWS_DEFAULT_REGION=us-east-1
+# O LocalStack marcou o "awslocal" como descontinuado e imprime um aviso enorme
+# a cada comando. Ele continua funcionando; esta variável só esconde o aviso.
+export DISABLE_DEPRECATION_NOTICE=1
 REGIAO=us-east-1
 CONTA=000000000000   # conta fixa do LocalStack
 
