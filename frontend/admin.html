@@ -8,31 +8,61 @@
 </head>
 <body>
   <header class="cabecalho">
-    <a class="logo" href="caixa.html">SGD Lite</a>
+    <a class="marca" href="caixa.html">
+      <span class="marca-icone">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/></svg>
+      </span>
+      <span>SGD <span class="marca-lite">Lite</span></span>
+    </a>
     <nav>
-      <a href="caixa.html">Caixa de entrada</a>
-      <a href="admin.html" id="link-admin" hidden>Administração</a>
-      <a href="verificar.html">Verificar documento</a>
+      <a href="caixa.html">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg>
+        Caixa de entrada
+      </a>
+      <a href="admin.html" id="link-admin" class="ativo" hidden>
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M16 4.1a4 4 0 0 1 0 7.8"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/></svg>
+        Administração
+      </a>
+      <a href="verificar.html">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        Verificar documento
+      </a>
     </nav>
-    <span class="usuario" id="usuario-logado"></span>
-    <button type="button" class="botao-sair" onclick="sair()">Sair</button>
+    <span class="usuario">
+      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      <span id="usuario-logado"></span>
+    </span>
+    <button type="button" class="botao-sair" onclick="sair()">
+      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+      Sair
+    </button>
   </header>
 
   <main>
+    <div class="titulo-pagina">
+      <div>
+        <p class="sobretitulo">Administrador</p>
+        <h1>Administração</h1>
+      </div>
+    </div>
+
     <div class="grade">
       <!-- Coluna principal: novo usuário e lista de setores -->
       <div>
         <section class="cartao">
-          <h2>Novo usuário</h2>
+          <h2>
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M19 8v6"/><path d="M16 11h6"/></svg>
+            Novo usuário
+          </h2>
           <form id="form-usuario">
             <label for="usuario-nome">Nome</label>
-            <input id="usuario-nome" required>
+            <input id="usuario-nome" required placeholder="Nome completo">
 
             <label for="usuario-email">E-mail</label>
-            <input type="email" id="usuario-email" required autocomplete="off">
+            <input type="email" id="usuario-email" required autocomplete="off" placeholder="nome@sgd.local">
 
             <label for="usuario-senha">Senha</label>
-            <input type="password" id="usuario-senha" required minlength="6" autocomplete="new-password">
+            <input type="password" id="usuario-senha" required minlength="6" autocomplete="new-password" placeholder="Mínimo de 6 caracteres">
 
             <label for="usuario-setor">Setor</label>
             <select id="usuario-setor" required></select>
@@ -49,14 +79,17 @@
         </section>
 
         <section class="cartao">
-          <h2>Setores cadastrados</h2>
+          <h2>
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M10 21v-5h4v5"/></svg>
+            Setores cadastrados
+          </h2>
           <div class="tabela-rolagem">
             <table>
               <thead>
                 <tr><th>Id</th><th>Nome</th><th>Sigla</th></tr>
               </thead>
               <tbody id="tabela-setores">
-                <tr><td colspan="3">Carregando...</td></tr>
+                <tr><td colspan="3" class="vazio">Carregando...</td></tr>
               </tbody>
             </table>
           </div>
@@ -65,7 +98,10 @@
 
       <!-- Coluna lateral: novo setor -->
       <section class="cartao">
-        <h2>Novo setor</h2>
+        <h2>
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M10 21v-5h4v5"/></svg>
+          Novo setor
+        </h2>
         <form id="form-setor">
           <label for="setor-id">Id do setor</label>
           <input id="setor-id" required pattern="[a-z0-9\-]+" placeholder="ex.: financeiro">
@@ -77,7 +113,7 @@
           <label for="setor-sigla">Sigla</label>
           <input id="setor-sigla" required maxlength="10" placeholder="ex.: FIN">
 
-          <button type="submit">Criar setor</button>
+          <button type="submit" class="botao-largo">Criar setor</button>
         </form>
         <p id="msg-setor" class="mensagem"></p>
       </section>
@@ -105,7 +141,7 @@
 
       const tabela = document.getElementById('tabela-setores');
       if (setores.length === 0) {
-        tabela.innerHTML = '<tr><td colspan="3">Nenhum setor encontrado.</td></tr>';
+        tabela.innerHTML = '<tr><td colspan="3" class="vazio">Nenhum setor encontrado.</td></tr>';
       } else {
         tabela.innerHTML = setores.map((setor) => `
           <tr>
