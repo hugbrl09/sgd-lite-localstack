@@ -9,28 +9,50 @@
 <body>
   <!-- Página PÚBLICA: não exige login e não envia token -->
   <header class="cabecalho">
-    <span class="logo">SGD Lite</span>
+    <a class="marca" href="index.html">
+      <span class="marca-icone">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/></svg>
+      </span>
+      <span>SGD <span class="marca-lite">Lite</span></span>
+    </a>
     <nav>
-      <a href="index.html">Entrar no sistema</a>
+      <a href="index.html">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+        Entrar no sistema
+      </a>
     </nav>
   </header>
 
-  <main class="estreito">
+  <!-- Faixa de apresentação -->
+  <div class="faixa">
+    <span class="faixa-icone">
+      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+    </span>
+    <h1>Verificação de autenticidade</h1>
+    <p>Confira se um documento assinado no SGD Lite é autêntico pelo código de verificação do carimbo ou pelo QR code.</p>
+  </div>
+
+  <main class="estreito sobreposto">
     <section class="cartao">
-      <h2>Verificar a autenticidade de um documento</h2>
-      <p class="ajuda">Digite o código de verificação que aparece no carimbo do PDF, ou leia o QR code do carimbo.</p>
       <form id="form-codigo">
         <label for="codigo">Código de verificação</label>
         <div class="campo-com-botao">
-          <input id="codigo" required maxlength="8" placeholder="Ex.: A1B2C3D4" autocomplete="off">
+          <input id="codigo" class="campo-codigo" required maxlength="8" placeholder="A1B2C3D4" autocomplete="off">
           <button type="submit">Verificar</button>
         </div>
       </form>
+      <p class="ajuda">O código tem 8 caracteres e aparece no carimbo, ao lado do QR code.</p>
       <p id="msg-verificacao" class="mensagem"></p>
     </section>
 
     <section id="resultado" class="cartao" hidden>
-      <h2>Assinatura encontrada</h2>
+      <div class="resultado-topo">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        <div>
+          <strong>Assinatura encontrada</strong>
+          <span>Este código está registrado no SGD Lite.</span>
+        </div>
+      </div>
       <dl class="dados">
         <dt>Documento</dt><dd id="v-titulo"></dd>
         <dt>Tipo</dt><dd id="v-tipo"></dd>
@@ -48,15 +70,18 @@
     </section>
 
     <section id="conferir" class="cartao" hidden>
-      <h2>Conferir o arquivo PDF (opcional)</h2>
-      <p class="ajuda">
+      <h2>
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 15l2 2 4-4"/></svg>
+        Conferir o arquivo PDF (opcional)
+      </h2>
+      <p class="nota">
         O navegador calcula aqui mesmo o hash SHA-256 do arquivo (o PDF não é enviado para lugar nenhum)
         e compara com o hash registrado na assinatura. Qualquer alteração no arquivo, por menor que seja,
         gera um hash completamente diferente.
       </p>
       <label for="arquivo">Escolha o PDF</label>
       <input type="file" id="arquivo" accept="application/pdf">
-      <p>Hash do arquivo: <span id="hash-arquivo" class="codigo">-</span></p>
+      <p class="hash-arquivo">Hash do arquivo: <span id="hash-arquivo" class="codigo">-</span></p>
       <div id="resultado-arquivo" class="resultado" hidden></div>
     </section>
   </main>
