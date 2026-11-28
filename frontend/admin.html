@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administração — SGD Lite</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="cabecalho">
+    <a class="logo" href="caixa.html">SGD Lite</a>
+    <nav>
+      <a href="caixa.html">Caixa de entrada</a>
+      <a href="admin.html" id="link-admin" hidden>Administração</a>
+      <a href="verificar.html">Verificar documento</a>
+    </nav>
+    <span class="usuario" id="usuario-logado"></span>
+    <button type="button" class="botao-sair" onclick="sair()">Sair</button>
+  </header>
+
+  <main>
+    <div class="grade">
+      <!-- Coluna principal: novo usuário e lista de setores -->
+      <div>
+        <section class="cartao">
+          <h2>Novo usuário</h2>
+          <form id="form-usuario">
+            <label for="usuario-nome">Nome</label>
+            <input id="usuario-nome" required>
+
+            <label for="usuario-email">E-mail</label>
+            <input type="email" id="usuario-email" required autocomplete="off">
+
+            <label for="usuario-senha">Senha</label>
+            <input type="password" id="usuario-senha" required minlength="6" autocomplete="new-password">
+
+            <label for="usuario-setor">Setor</label>
+            <select id="usuario-setor" required></select>
+
+            <label for="usuario-perfil">Perfil</label>
+            <select id="usuario-perfil">
+              <option value="SERVIDOR">Servidor</option>
+              <option value="ADMIN">Administrador</option>
+            </select>
+
+            <button type="submit">Criar usuário</button>
+          </form>
+          <p id="msg-usuario" class="mensagem"></p>
+        </section>
+
+        <section class="cartao">
+          <h2>Setores cadastrados</h2>
+          <div class="tabela-rolagem">
+            <table>
+              <thead>
+                <tr><th>Id</th><th>Nome</th><th>Sigla</th></tr>
+              </thead>
+              <tbody id="tabela-setores">
+                <tr><td colspan="3">Carregando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Coluna lateral: novo setor -->
+      <section class="cartao">
+        <h2>Novo setor</h2>
+        <form id="form-setor">
+          <label for="setor-id">Id do setor</label>
+          <input id="setor-id" required pattern="[a-z0-9\-]+" placeholder="ex.: financeiro">
+          <p class="ajuda">Só letras minúsculas sem acento, números e hífen.</p>
+
+          <label for="setor-nome">Nome</label>
+          <input id="setor-nome" required placeholder="ex.: Departamento Financeiro">
+
+          <label for="setor-sigla">Sigla</label>
+          <input id="setor-sigla" required maxlength="10" placeholder="ex.: FIN">
+
+          <button type="submit">Criar setor</button>
+        </form>
+        <p id="msg-setor" class="mensagem"></p>
+      </section>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const usuario = exigirLogin();
+
+    // Página só para administradores: os demais voltam para a caixa de entrada.
+    // (A segurança de verdade está na Lambda administrar, que também confere o perfil.)
+    if (usuario.perfil !== 'ADMIN') {
+      window.location.href = 'caixa.html';
+      throw new Error('Página só para administradores.');
+    }
+
+    const msgSetor = document.getElementById('msg-setor');
+    const msgUsuario = document.getElementById('msg-usuario');
+
+    // Busca os setores e atualiza a tabela e o select do formulário de usuário
+    async function atualizarSetores() {
+      await carregarSetores();
+
+      const tabela = document.getElementById('tabela-setores');
+      if (setores.length === 0) {
+        tabela.innerHTML = '<tr><td colspan="3">Nenhum setor encontrado.</td></tr>';
+      } else {
+        tabela.innerHTML = setores.map((setor) => `
+          <tr>
+            <td>${escaparHtml(setor.setorId)}</td>
+            <td>${escaparHtml(setor.nome)}</td>
+            <td>${escaparHtml(setor.sigla)}</td>
+          </tr>`).join('');
+      }
+
+      document.getElementById('usuario-setor').innerHTML =
+        '<option value="">Selecione...</option>' +
+        setores.map((setor) =>
+          `<option value="${escaparHtml(setor.setorId)}">${escaparHtml(setor.nome)}</option>`
+        ).join('');
+    }
+
+    document.getElementById('form-setor').addEventListener('submit', async (evento) => {
+      evento.preventDefault(); // impede o navegador de recarregar a página
+      const setorId = document.getElementById('setor-id').value.trim();
+      const nome = document.getElementById('setor-nome').value.trim();
+      const sigla = document.getElementById('setor-sigla').value.trim().toUpperCase();
+      try {
+        await api('POST', '/admin/setores', { setorId, nome, sigla });
+        mostrarMensagem(msgSetor, 'Setor "' + nome + '" criado.', 'sucesso');
+        document.getElementById('form-setor').reset();
+        await atualizarSetores();
+      } catch (erro) {
+        mostrarMensagem(msgSetor, erro.message, 'erro');
+      }
+    });
+
+    document.getElementById('form-usuario').addEventListener('submit', async (evento) => {
+      evento.preventDefault(); // impede o navegador de recarregar a página
+      const nome = document.getElementById('usuario-nome').value.trim();
+      const email = document.getElementById('usuario-email').value.trim();
+      const senha = document.getElementById('usuario-senha').value;
+      const setorId = document.getElementById('usuario-setor').value;
+      const perfil = document.getElementById('usuario-perfil').value;
+      try {
+        // A Lambda guarda só o hash (bcrypt) da senha; 409 se o e-mail já existe
+        await api('POST', '/admin/usuarios', { nome, email, senha, setorId, perfil });
+        mostrarMensagem(msgUsuario, 'Usuário "' + nome + '" criado.', 'sucesso');
+        document.getElementById('form-usuario').reset();
+      } catch (erro) {
+        mostrarMensagem(msgUsuario, erro.message, 'erro');
+      }
+    });
+
+    async function iniciar() {
+      await atualizarSetores();
+      preencherCabecalho(usuario);
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>
