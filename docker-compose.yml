@@ -34,6 +34,11 @@ services:
       - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN:?Defina o LOCALSTACK_AUTH_TOKEN no arquivo .env}
       # DEBUG=1 mostra mais detalhes no log (inclusive a saída das Lambdas)
       - DEBUG=${DEBUG:-0}
+      # A 1ª chamada de cada Lambda cria o container dela (cold start). No Windows/WSL
+      # isso pode passar do limite padrão de 20 s e a API responde 502. Damos 2 minutos.
+      - LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT=120
+      # Depois de usada, cada Lambda fica "quente" (pronta) por 1 hora em vez de 10 minutos
+      - LAMBDA_KEEPALIVE_MS=3600000
     volumes:
       # O LocalStack roda cada Lambda em um container próprio,
       # por isso precisa acessar o Docker da máquina
