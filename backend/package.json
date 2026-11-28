@@ -1,0 +1,13 @@
+{
+  "name": "sgd-lite-lambdas",
+  "version": "1.0.0",
+  "description": "Funções Lambda do SGD Lite",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "pdf-lib": "^1.17.1",
+    "qrcode": "^1.5.4"
+  }
+}
