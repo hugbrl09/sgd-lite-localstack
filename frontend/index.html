@@ -7,47 +7,67 @@
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body class="pagina-login">
-  <header class="cabecalho">
-    <span class="logo">SGD Lite</span>
-    <span class="subtitulo">Sistema de Gestão de Documentos</span>
-  </header>
+  <main class="login">
+    <!-- Marca do sistema (ícone SVG de documento com "check") -->
+    <div class="login-marca">
+      <div class="marca-icone">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/></svg>
+      </div>
+      <h1>SGD <span class="marca-lite">Lite</span></h1>
+      <p>Sistema de Gestão de Documentos</p>
+    </div>
 
-  <main>
     <section class="cartao">
-      <h2>Entrar</h2>
+      <h2>
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        Entrar
+      </h2>
       <form id="form-login">
         <label for="email">E-mail</label>
-        <input type="email" id="email" required autocomplete="username">
+        <input type="email" id="email" required autocomplete="username" placeholder="nome@sgd.local">
 
         <label for="senha">Senha</label>
-        <input type="password" id="senha" required autocomplete="current-password">
+        <input type="password" id="senha" required autocomplete="current-password" placeholder="Sua senha">
 
-        <button type="submit">Entrar</button>
+        <button type="submit" class="botao-largo">Entrar</button>
       </form>
       <p id="msg-login" class="mensagem"></p>
     </section>
 
     <section class="cartao">
-      <h2>Usuários de teste</h2>
-      <p class="ajuda">Senha de todos: <strong>senha123</strong>. Clique em uma linha para preencher o formulário.</p>
-      <div class="tabela-rolagem">
-        <table>
-          <thead>
-            <tr><th>Nome</th><th>E-mail</th><th>Setor</th><th>Perfil</th></tr>
-          </thead>
-          <tbody>
-            <tr data-email="ana@sgd.local"><td>Ana Souza</td><td>ana@sgd.local</td><td>Protocolo Geral</td><td>Servidor</td></tr>
-            <tr data-email="bruno@sgd.local"><td>Bruno Lima</td><td>bruno@sgd.local</td><td>Assessoria Jurídica</td><td>Servidor</td></tr>
-            <tr data-email="carla@sgd.local"><td>Carla Mendes</td><td>carla@sgd.local</td><td>Gabinete</td><td>Servidor</td></tr>
-            <tr data-email="admin@sgd.local"><td>Administrador</td><td>admin@sgd.local</td><td>Gabinete</td><td>Administrador</td></tr>
-          </tbody>
-        </table>
+      <h2>
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M16 4.1a4 4 0 0 1 0 7.8"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/></svg>
+        Usuários de teste
+      </h2>
+      <p class="ajuda">Senha de todos: <strong>senha123</strong>. Clique em um usuário para preencher o formulário.</p>
+      <div class="usuarios-teste">
+        <button type="button" class="usuario-teste" data-email="ana@sgd.local">
+          <span class="avatar">A</span>
+          <span class="usuario-teste-info"><strong>Ana Souza</strong><small>ana@sgd.local · Protocolo Geral</small></span>
+          <span class="etiqueta">Servidor</span>
+        </button>
+        <button type="button" class="usuario-teste" data-email="bruno@sgd.local">
+          <span class="avatar">B</span>
+          <span class="usuario-teste-info"><strong>Bruno Lima</strong><small>bruno@sgd.local · Assessoria Jurídica</small></span>
+          <span class="etiqueta">Servidor</span>
+        </button>
+        <button type="button" class="usuario-teste" data-email="carla@sgd.local">
+          <span class="avatar">C</span>
+          <span class="usuario-teste-info"><strong>Carla Mendes</strong><small>carla@sgd.local · Gabinete</small></span>
+          <span class="etiqueta">Servidor</span>
+        </button>
+        <button type="button" class="usuario-teste" data-email="admin@sgd.local">
+          <span class="avatar">AD</span>
+          <span class="usuario-teste-info"><strong>Administrador</strong><small>admin@sgd.local · Gabinete</small></span>
+          <span class="etiqueta admin">Admin</span>
+        </button>
       </div>
     </section>
 
-    <p class="centro">
-      <a href="verificar.html">Verificar a autenticidade de um documento (não precisa de login)</a>
-    </p>
+    <a class="link-claro" href="verificar.html">
+      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      Verificar a autenticidade de um documento (sem login)
+    </a>
   </main>
 
   <script src="config.js"></script>
@@ -82,9 +102,9 @@
     });
 
     // Clicar em um usuário de teste preenche o formulário (atalho para a apresentação)
-    document.querySelectorAll('tr[data-email]').forEach((linha) => {
-      linha.addEventListener('click', () => {
-        document.getElementById('email').value = linha.dataset.email;
+    document.querySelectorAll('[data-email]').forEach((botaoUsuario) => {
+      botaoUsuario.addEventListener('click', () => {
+        document.getElementById('email').value = botaoUsuario.dataset.email;
         document.getElementById('senha').value = 'senha123';
       });
     });
