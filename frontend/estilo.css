@@ -1,0 +1,437 @@
+/* Estilo do SGD Lite: visual simples, sem bibliotecas externas. */
+
+/* Cores usadas em todo o site */
+:root {
+  --azul: #1f4e79;
+  --azul-claro: #e8f0f8;
+  --fundo: #f4f6f8;
+  --texto: #222;
+  --cinza: #666;
+  --borda: #d9dee3;
+  --verde: #1e7d32;
+  --verde-claro: #e6f4ea;
+  --vermelho: #b3261e;
+  --vermelho-claro: #fce8e6;
+  --amarelo: #8a5a00;
+  --amarelo-claro: #fff4d6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Garante que o atributo hidden esconda o elemento mesmo quando ele tem outra classe */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--azul);
+}
+
+/* ---------- Cabeçalho ---------- */
+
+.cabecalho {
+  background: var(--azul);
+  color: #fff;
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.cabecalho .logo {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #fff;
+  text-decoration: none;
+}
+
+.cabecalho nav {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.cabecalho nav a {
+  color: #fff;
+  opacity: 0.85;
+  text-decoration: none;
+}
+
+.cabecalho nav a:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.cabecalho .usuario {
+  font-size: 0.9rem;
+}
+
+.cabecalho .botao-sair {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  padding: 4px 12px;
+}
+
+/* ---------- Estrutura da página ---------- */
+
+main {
+  max-width: 1100px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+main.estreito {
+  max-width: 640px;
+}
+
+.cartao {
+  background: #fff;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.cartao h2 {
+  margin-top: 0;
+  font-size: 1.15rem;
+  color: var(--azul);
+}
+
+/* Título do cartão com um botão à direita (ex.: "Atualizar") */
+.titulo-cartao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.titulo-cartao h2 {
+  margin: 0;
+}
+
+/* Duas colunas: conteúdo principal à esquerda e coluna lateral à direita */
+.grade {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Em telas estreitas (celular) as colunas ficam uma embaixo da outra */
+@media (max-width: 800px) {
+  .grade {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ajuda {
+  color: var(--cinza);
+  font-size: 0.9rem;
+}
+
+.centro {
+  text-align: center;
+}
+
+/* ---------- Formulários ---------- */
+
+label {
+  display: block;
+  font-weight: 600;
+  margin: 12px 0 4px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  font: inherit;
+  background: #fff;
+}
+
+textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+/* Campo e botão na mesma linha (usado no código de verificação) */
+.campo-com-botao {
+  display: flex;
+  gap: 8px;
+}
+
+.campo-com-botao input {
+  flex: 1;
+}
+
+/* ---------- Botões ---------- */
+
+button,
+.botao {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 1px solid var(--azul);
+  border-radius: 6px;
+  background: var(--azul);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+button:hover,
+.botao:hover {
+  filter: brightness(1.15);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.botao-secundario {
+  background: #fff;
+  color: var(--azul);
+}
+
+form > button[type="submit"] {
+  margin-top: 16px;
+}
+
+/* ---------- Tabelas ---------- */
+
+/* Em telas estreitas a tabela rola para o lado, sem quebrar a página */
+.tabela-rolagem {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid var(--borda);
+}
+
+th {
+  background: var(--azul-claro);
+  font-size: 0.9rem;
+}
+
+/* Linhas clicáveis da tabela de usuários de teste (tela de login) */
+tr[data-email] {
+  cursor: pointer;
+}
+
+tr[data-email]:hover {
+  background: var(--azul-claro);
+}
+
+/* ---------- Mensagens de sucesso, erro e informação ---------- */
+
+.mensagem {
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin: 12px 0;
+  border: 1px solid transparent;
+}
+
+/* Mensagem sem texto fica escondida */
+.mensagem:empty {
+  display: none;
+}
+
+.mensagem.sucesso {
+  background: var(--verde-claro);
+  color: var(--verde);
+  border-color: var(--verde);
+}
+
+.mensagem.erro {
+  background: var(--vermelho-claro);
+  color: var(--vermelho);
+  border-color: var(--vermelho);
+}
+
+.mensagem.info {
+  background: var(--azul-claro);
+  color: var(--azul);
+  border-color: var(--azul);
+}
+
+/* ---------- Selos de status ---------- */
+
+.selo {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Verde: pronto (documento ativo, assinatura concluída) */
+.selo-ativo,
+.selo-concluida {
+  background: var(--verde-claro);
+  color: var(--verde);
+}
+
+/* Amarelo: ainda sendo processado em segundo plano */
+.selo-aguardando_arquivo,
+.selo-pendente {
+  background: var(--amarelo-claro);
+  color: var(--amarelo);
+}
+
+/* ---------- Dados do documento (lista de rótulo: valor) ---------- */
+
+.dados {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 6px 12px;
+  margin: 0 0 12px;
+}
+
+.dados dt {
+  font-weight: 600;
+  color: var(--cinza);
+}
+
+.dados dd {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .dados {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Hashes e códigos: fonte de largura fixa e quebra em qualquer ponto */
+.codigo {
+  font-family: Consolas, "Courier New", monospace;
+  word-break: break-all;
+  font-size: 0.85rem;
+}
+
+/* ---------- Linha do tempo ---------- */
+
+.linha-do-tempo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 3px solid var(--borda);
+}
+
+.linha-do-tempo li {
+  position: relative;
+  padding: 0 0 18px 20px;
+}
+
+/* Bolinha colorida de cada item */
+.linha-do-tempo li::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 6px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--azul);
+}
+
+.linha-do-tempo .item-criacao::before {
+  background: var(--cinza);
+}
+
+.linha-do-tempo .item-assinatura::before {
+  background: var(--verde);
+}
+
+.linha-do-tempo .data {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--cinza);
+}
+
+.despacho {
+  background: var(--fundo);
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin-top: 4px;
+  font-style: italic;
+}
+
+/* ---------- Notificações ---------- */
+
+.lista-notificacoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lista-notificacoes li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--borda);
+  font-size: 0.95rem;
+}
+
+.lista-notificacoes .data {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--cinza);
+}
+
+/* ---------- Resultado da verificação do arquivo ---------- */
+
+.resultado {
+  padding: 16px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 1.1rem;
+  margin-top: 12px;
+}
+
+.resultado.ok {
+  background: var(--verde-claro);
+  color: var(--verde);
+  border: 2px solid var(--verde);
+}
+
+.resultado.falha {
+  background: var(--vermelho-claro);
+  color: var(--vermelho);
+  border: 2px solid var(--vermelho);
+}
+
+/* ---------- Tela de login ---------- */
+
+.pagina-login main {
+  max-width: 600px;
+}
+
+.cabecalho .subtitulo {
+  opacity: 0.85;
+}
