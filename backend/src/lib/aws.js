@@ -24,10 +24,13 @@ const s3 = new S3Client({ ...config, forcePathStyle: true });
 
 // Cliente usado só para gerar URLs pré-assinadas.
 // A URL vai para o NAVEGADOR, então precisa de um endereço que o navegador alcance.
+// requestChecksumCalculation: sem isso o SDK põe na URL o checksum de um
+// arquivo vazio, e o S3 recusa o PDF enviado pelo navegador.
 const s3Publico = new S3Client({
   ...config,
   endpoint: process.env.S3_ENDPOINT_PUBLICO || config.endpoint,
   forcePathStyle: true,
+  requestChecksumCalculation: 'WHEN_REQUIRED',
 });
 
 const sns = new SNSClient(config);
