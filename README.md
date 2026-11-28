@@ -87,7 +87,7 @@ Não é preciso instalar Node, AWS CLI nem `zip`: tudo roda dentro de containers
    ```bash
    docker compose up -d
    ```
-3. Acompanhe a criação dos recursos (leva de 2 a 3 minutos) até aparecer **"SGD Lite pronto!"**:
+3. Acompanhe a criação dos recursos (leva de 4 a 8 minutos, conforme o computador) até aparecer **"SGD Lite pronto!"**:
    ```bash
    docker compose logs -f localstack
    ```
@@ -203,6 +203,8 @@ awslocal logs filter-log-events --log-group-name /aws/lambda/carimbarPdf --query
 | Sintoma | Solução |
 |---|---|
 | `Defina o LOCALSTACK_AUTH_TOKEN no arquivo .env` | Crie o `.env` a partir do `.env.example` e cole o token |
+| A página não abre ou mostra `NoSuchBucket` | O LocalStack ainda está criando os recursos: espere "SGD Lite pronto!" no log |
+| Erro 502 ou "Internal server error" numa ação | A Lambda demorou para iniciar o container (*cold start*). O `init-aws.sh` já aquece todas no final; se acontecer, espere alguns segundos e tente de novo |
 | Log com `Permission denied` no `init-aws.sh` | No WSL: `chmod +x infra/init-aws.sh`, depois `docker compose down` e `docker compose up -d` |
 | Erro estranho de `\r` nos scripts `.sh` | O arquivo ficou com quebra de linha do Windows (CRLF). No WSL: `sed -i 's/\r$//' infra/init-aws.sh scripts/*.sh` |
 | Frontend diz que não consegue falar com a API | Confira se o log mostrou "SGD Lite pronto!". Se o seu roteador bloquear o endereço `*.localhost.localstack.cloud`, troque a `API_URL` em [`frontend/config.js`](frontend/config.js) por `http://localhost:4566/_aws/execute-api/sgdlite/dev` e reenvie o site: `awslocal s3 sync /opt/sgd/frontend s3://sgd-frontend` (com o atalho `awslocal` acima) |
