@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verificar documento — SGD Lite</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <!-- Página PÚBLICA: não exige login e não envia token -->
+  <header class="cabecalho">
+    <span class="logo">SGD Lite</span>
+    <nav>
+      <a href="index.html">Entrar no sistema</a>
+    </nav>
+  </header>
+
+  <main class="estreito">
+    <section class="cartao">
+      <h2>Verificar a autenticidade de um documento</h2>
+      <p class="ajuda">Digite o código de verificação que aparece no carimbo do PDF, ou leia o QR code do carimbo.</p>
+      <form id="form-codigo">
+        <label for="codigo">Código de verificação</label>
+        <div class="campo-com-botao">
+          <input id="codigo" required maxlength="8" placeholder="Ex.: A1B2C3D4" autocomplete="off">
+          <button type="submit">Verificar</button>
+        </div>
+      </form>
+      <p id="msg-verificacao" class="mensagem"></p>
+    </section>
+
+    <section id="resultado" class="cartao" hidden>
+      <h2>Assinatura encontrada</h2>
+      <dl class="dados">
+        <dt>Documento</dt><dd id="v-titulo"></dd>
+        <dt>Tipo</dt><dd id="v-tipo"></dd>
+        <dt>Assinado por</dt><dd id="v-assinante"></dd>
+        <dt>Setor</dt><dd id="v-setor"></dd>
+        <dt>Data da assinatura</dt><dd id="v-data"></dd>
+        <dt>Status</dt><dd><span id="v-status" class="selo"></span></dd>
+        <dt>Hash assinado</dt><dd id="v-hash-assinado" class="codigo"></dd>
+        <dt>Hash atual do documento</dt><dd id="v-hash-atual" class="codigo"></dd>
+      </dl>
+      <p id="aviso-pendente" class="mensagem info" hidden>
+        A assinatura foi registrada, mas o carimbo no PDF ainda está sendo feito.
+        Verifique de novo em alguns segundos.
+      </p>
+    </section>
+
+    <section id="conferir" class="cartao" hidden>
+      <h2>Conferir o arquivo PDF (opcional)</h2>
+      <p class="ajuda">
+        O navegador calcula aqui mesmo o hash SHA-256 do arquivo (o PDF não é enviado para lugar nenhum)
+        e compara com o hash registrado na assinatura. Qualquer alteração no arquivo, por menor que seja,
+        gera um hash completamente diferente.
+      </p>
+      <label for="arquivo">Escolha o PDF</label>
+      <input type="file" id="arquivo" accept="application/pdf">
+      <p>Hash do arquivo: <span id="hash-arquivo" class="codigo">-</span></p>
+      <div id="resultado-arquivo" class="resultado" hidden></div>
+    </section>
+  </main>
+
+  <!-- Só o config.js (endereço da API): esta página não usa sessão nem token -->
+  <script src="config.js"></script>
+  <script>
+    const msgVerificacao = document.getElementById('msg-verificacao');
+    let verificacao = null; // última resposta da API, usada para comparar o hash do arquivo
+
+    function mostrarAviso(texto, tipo) {
+      msgVerificacao.textContent = texto;
+      msgVerificacao.className = 'mensagem ' + tipo;
+    }
+
+    // Busca a assinatura pelo código na rota pública GET /verificacao/{codigo} (sem token)
+    async function verificarCodigo(codigo) {
+      verificacao = null;
+      document.getElementById('resultado').hidden = true;
+      document.getElementById('conferir').hidden = true;
+      mostrarAviso('Verificando...', 'info');
+
+      const resposta = await fetch(API_URL + '/verificacao/' + encodeURIComponent(codigo)).catch(() => null);
+      if (!resposta) {
+        mostrarAviso('Não foi possível falar com a API. O LocalStack está rodando?', 'erro');
+        return;
+      }
+      const dados = await resposta.json().catch(() => ({}));
+      if (!resposta.ok) {
+        mostrarAviso(dados.erro || 'Código de verificação não encontrado.', 'erro');
+        return;
+      }
+
+      verificacao = dados;
+      mostrarAviso('', '');
+      mostrarResultado(dados);
+    }
+
+    // Preenche os campos com textContent (o texto não é interpretado como HTML)
+    function mostrarResultado(dados) {
+      const doc = dados.documento;
+      const assinatura = dados.assinatura;
+      const concluida = assinatura.status === 'CONCLUIDA';
+
+      document.getElementById('v-titulo').textContent = doc.titulo;
+      document.getElementById('v-tipo').textContent = doc.tipo;
+      document.getElementById('v-assinante').textContent = assinatura.usuarioNome;
+      document.getElementById('v-setor').textContent = assinatura.setorId;
+      document.getElementById('v-data').textContent = new Date(assinatura.dataHora).toLocaleString('pt-BR');
+
+      const selo = document.getElementById('v-status');
+      selo.textContent = concluida ? 'Concluída' : 'Pendente';
+      selo.className = 'selo ' + (concluida ? 'selo-concluida' : 'selo-pendente');
+
+      document.getElementById('v-hash-assinado').textContent = assinatura.hashAssinado || '(calculado depois do carimbo)';
+      document.getElementById('v-hash-atual').textContent = doc.hashAtual || '-';
+      document.getElementById('aviso-pendente').hidden = concluida;
+
+      // Limpa a conferência de arquivo anterior
+      document.getElementById('arquivo').value = '';
+      document.getElementById('hash-arquivo').textContent = '-';
+      document.getElementById('resultado-arquivo').hidden = true;
+
+      document.getElementById('resultado').hidden = false;
+      document.getElementById('conferir').hidden = false;
+    }
+
+    // Calcula o SHA-256 do arquivo no navegador e devolve em hexadecimal (64 caracteres),
+    // o mesmo formato do digest('hex') usado nas Lambdas
+    async function calcularSha256(arquivo) {
+      const conteudo = await arquivo.arrayBuffer();
+      const resumo = await crypto.subtle.digest('SHA-256', conteudo);
+      return Array.from(new Uint8Array(resumo))
+        .map((byte) => byte.toString(16).padStart(2, '0'))
+        .join('');
+    }
+
+    document.getElementById('form-codigo').addEventListener('submit', (evento) => {
+      evento.preventDefault(); // impede o navegador de recarregar a página
+      const codigo = document.getElementById('codigo').value.trim().toUpperCase();
+      document.getElementById('codigo').value = codigo;
+      verificarCodigo(codigo);
+    });
+
+    // Ao escolher o PDF, compara o hash do arquivo com o hash registrado
+    document.getElementById('arquivo').addEventListener('change', async (evento) => {
+      const arquivo = evento.target.files[0];
+      const caixaResultado = document.getElementById('resultado-arquivo');
+      if (!arquivo || !verificacao) {
+        return;
+      }
+      // crypto.subtle só existe em endereço seguro (https ou localhost)
+      if (!window.crypto || !crypto.subtle) {
+        caixaResultado.textContent = 'O navegador só calcula o hash quando a página é aberta por localhost ou https.';
+        caixaResultado.className = 'resultado falha';
+        caixaResultado.hidden = false;
+        return;
+      }
+
+      const hashArquivo = await calcularSha256(arquivo);
+      document.getElementById('hash-arquivo').textContent = hashArquivo;
+
+      // Confere com a versão assinada por este código ou com a versão atual do documento
+      // (a versão atual pode ter recebido outros carimbos depois desta assinatura)
+      const confere = hashArquivo === verificacao.assinatura.hashAssinado ||
+        hashArquivo === verificacao.documento.hashAtual;
+
+      if (confere) {
+        caixaResultado.textContent = 'Arquivo autêntico: o hash do arquivo é igual ao registrado.';
+        caixaResultado.className = 'resultado ok';
+      } else {
+        caixaResultado.textContent = 'O arquivo não confere: foi alterado ou não é a versão assinada.';
+        caixaResultado.className = 'resultado falha';
+      }
+      caixaResultado.hidden = false;
+    });
+
+    // O QR code do carimbo abre verificar.html?codigo=XXXX: nesse caso já verifica sozinho
+    const codigoNaUrl = new URLSearchParams(window.location.search).get('codigo');
+    if (codigoNaUrl) {
+      document.getElementById('codigo').value = codigoNaUrl.trim().toUpperCase();
+      verificarCodigo(codigoNaUrl.trim().toUpperCase());
+    }
+  </script>
+</body>
+</html>
